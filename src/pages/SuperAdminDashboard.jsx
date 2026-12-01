@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../api/axiosConfig';
 import SuperAdminPlans from '../components/SuperAdminPlans';
+import SuperAdminFechasEspeciales from '../components/SuperAdminFechasEspeciales';
 import * as XLSX from 'xlsx';
 import {
     ShieldCheck,
@@ -511,6 +512,9 @@ const SuperAdminDashboard = () => {
                 {plans.length > 0 && (
                     <SuperAdminPlans plans={plans} historial={plansHistorial} onSaved={fetchData} />
                 )}
+
+                {/* FECHAS ESPECIALES (decoraciones de temporada en todas las tiendas) */}
+                <SuperAdminFechasEspeciales />
 
                 {/* TABLA PRINCIPAL DE GESTIÓN DE CLIENTES */}
                 <div className="bg-slate-900/90 rounded-3xl border border-slate-800 shadow-xl overflow-hidden">
