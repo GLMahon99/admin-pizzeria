@@ -1,7 +1,7 @@
 import { confirmar } from '../utils/feedback';
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Save, ShieldCheck, Key, Palette, Image as ImageIcon, Loader2, Phone, Truck, Database, DollarSign, Link, FileText, Copy, Check, Clock, Upload, Trash2, Landmark, AlertTriangle } from 'lucide-react';
+import { Save, ShieldCheck, Key, Palette, Image as ImageIcon, Loader2, Phone, Truck, Database, DollarSign, Link, FileText, Copy, Check, Clock, Upload, Trash2, Landmark, AlertTriangle, Sparkles } from 'lucide-react';
 import api from '../api/axiosConfig';
 import HorariosConfig from '../components/HorariosConfig';
 import ConfigPedidosYa from '../components/ConfigPedidosYa';
@@ -221,6 +221,7 @@ const Settings = () => {
 
     const aceptaDelivery = !!(config.acepta_delivery ?? true);
     const aceptaRetiro = !!(config.acepta_retiro ?? true);
+    const decoracionesActivas = [true, 1, '1', 'true'].includes(config.decoraciones_temporada ?? 1);
     const proveedorEnvio = config.pedidosya_disponible && config.envio_proveedor === 'pedidosya' ? 'pedidosya' : 'propio';
     const setMetodoEntrega = (campo, valor) => {
         const otro = campo === 'acepta_delivery' ? aceptaRetiro : aceptaDelivery;
@@ -488,6 +489,22 @@ const Settings = () => {
                                 </div>
                             </div>
                         </div>
+
+                        {config.decoraciones_disponible && (
+                            <label className={`flex items-start gap-3 p-4 rounded-2xl border-2 cursor-pointer select-none transition-all ${decoracionesActivas ? 'border-gold-300 bg-gold-50/60' : 'border-gray-100 bg-gray-50'}`}>
+                                <input
+                                    type="checkbox"
+                                    className="mt-0.5 w-5 h-5 rounded text-gold-600 focus:ring-gold-500 border-gray-300 cursor-pointer"
+                                    checked={decoracionesActivas}
+                                    onChange={(e) => setConfig({ ...config, decoraciones_temporada: e.target.checked ? 1 : 0 })}
+                                />
+                                <span className="flex flex-col">
+                                    <span className="font-black text-gray-800 text-sm flex items-center gap-1.5"><Sparkles size={14} className="text-gold-600" /> Decoraciones de temporada</span>
+                                    <span className="text-[11px] text-gray-500 font-bold">En fechas especiales (Navidad, Año Nuevo, Día de la Madre…) tu tienda muestra una cinta con un saludo y un efecto breve al entrar. No cambia tus colores ni tu logo.</span>
+                                    <span className={`text-[10px] font-black uppercase mt-1 ${decoracionesActivas ? 'text-green-600' : 'text-gray-400'}`}>{decoracionesActivas ? 'Activado' : 'Desactivado'}</span>
+                                </span>
+                            </label>
+                        )}
                     </div>
                 </div>
                 )}
