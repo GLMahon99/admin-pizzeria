@@ -6,6 +6,7 @@ import { parseAddress } from '../utils/formatters';
 import ArmarItemModal from '../components/ArmarItemModal';
 import PagosPorVerificar from '../components/PagosPorVerificar';
 import EnvioPedidosYa from '../components/EnvioPedidosYa';
+import AvisoModoPruebaPedidosYa from '../components/AvisoModoPruebaPedidosYa';
 import useIsMobile from '../hooks/useIsMobile';
 import { toast, confirmar } from '../utils/feedback';
 
@@ -574,6 +575,8 @@ const Orders = () => {
             {armando && (
                 <ArmarItemModal product={armando} onAgregar={agregarItem} onClose={() => setArmando(null)} />
             )}
+
+            <AvisoModoPruebaPedidosYa />
 
             <PagosPorVerificar pedidos={pedidos} onCambio={() => fetchData(true)} />
 
