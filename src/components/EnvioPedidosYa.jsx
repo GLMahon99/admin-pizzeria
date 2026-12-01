@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Bike, Loader2, ExternalLink, RefreshCw, XCircle, Send, LifeBuoy } from 'lucide-react';
+import { Loader2, ExternalLink, RefreshCw, XCircle, Send, LifeBuoy } from 'lucide-react';
+import LogoPedidosYa from './LogoPedidosYa';
 import api from '../api/axiosConfig';
 import { confirmar as pedirConfirmacion } from '../utils/feedback';
 
@@ -63,8 +64,8 @@ const EnvioPedidosYa = ({ pedido, onCambio }) => {
         <div className="rounded-2xl border border-rose-100 bg-rose-50/60 p-4 space-y-3">
             <div className="flex items-start justify-between gap-3">
                 <div>
-                    <p className="text-[10px] font-black text-rose-500 uppercase tracking-widest flex items-center gap-1">
-                        <Bike size={12} /> PedidosYa {pedido.pya_es_test ? '· prueba' : ''}
+                    <p className="text-[10px] font-black text-rose-500 uppercase tracking-widest flex items-center gap-1.5 mb-1">
+                        <LogoPedidosYa alto={14} /> {pedido.pya_es_test ? '· prueba' : ''}
                     </p>
                     <p className="font-black text-gray-800 text-sm">{titulo}</p>
                     {pedido.pya_eta_entrega && tieneEnvio && (

@@ -786,9 +786,9 @@ const Settings = () => {
                                     className={`text-left p-5 rounded-2xl border-2 transition-all flex flex-col gap-3 ${proveedorEnvio === 'pedidosya' ? 'text-white shadow-lg shadow-rose-200' : 'border-rose-100 bg-white hover:border-rose-300'}`}
                                 >
                                     <span className="flex items-center justify-between gap-2">
-                                        {proveedorEnvio === 'pedidosya'
-                                            ? <span className="inline-flex items-center rounded-lg bg-white px-2.5 h-7 text-sm font-black tracking-tight" style={{ color: ROJO_PEDIDOSYA }}>PedidosYa</span>
-                                            : <LogoPedidosYa alto={28} />}
+                                        <span className="h-10 flex items-center">
+                                            <LogoPedidosYa alto={22} color={proveedorEnvio === 'pedidosya' ? '#FFFFFF' : ROJO_PEDIDOSYA} />
+                                        </span>
                                         <span
                                             className={`inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest ${proveedorEnvio === 'pedidosya' ? 'text-white' : ''}`}
                                             style={proveedorEnvio === 'pedidosya' ? undefined : { color: ROJO_PEDIDOSYA }}

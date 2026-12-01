@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ShieldCheck, Loader2, CheckCircle2, AlertTriangle, ExternalLink } from 'lucide-react';
 import api from '../api/axiosConfig';
 import { confirmar } from '../utils/feedback';
+import LogoPedidosYa from './LogoPedidosYa';
 
 const inputClass = 'w-full bg-gray-50 border-2 border-gray-100 p-4 rounded-2xl focus:border-rose-600 outline-none text-sm';
 const labelClass = 'text-xs font-black text-gray-400 uppercase tracking-widest ml-1';
@@ -32,6 +33,7 @@ const ConfigPedidosYa = ({ config, setConfig }) => {
     return (
         <div className="space-y-5">
             <div className="bg-rose-50 p-4 rounded-2xl border border-rose-100 space-y-2">
+                <LogoPedidosYa alto={18} />
                 <p className="text-[10px] font-bold text-rose-600 uppercase tracking-widest flex items-center gap-1">
                     <ShieldCheck size={12} /> Tu propia cuenta de PedidosYa Envíos
                 </p>
