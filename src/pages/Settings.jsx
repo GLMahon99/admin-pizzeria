@@ -5,6 +5,7 @@ import { Save, ShieldCheck, Key, Palette, Image as ImageIcon, Loader2, Phone, Tr
 import api from '../api/axiosConfig';
 import HorariosConfig from '../components/HorariosConfig';
 import ConfigPedidosYa from '../components/ConfigPedidosYa';
+import LogoPedidosYa, { ROJO_PEDIDOSYA } from '../components/LogoPedidosYa';
 import { useAuth } from '../context/AuthContext';
 
 const LOGO_TIPOS = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
@@ -750,29 +751,58 @@ const Settings = () => {
                     {aceptaDelivery && config.pedidosya_disponible && (
                         <div className="space-y-3">
                             <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">¿Quién hace los envíos?</p>
-                            <div role="radiogroup" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                {[
-                                    { valor: 'propio', titulo: 'Repartidores propios', texto: 'Tus repartidores toman los pedidos desde su app.' },
-                                    { valor: 'pedidosya', titulo: 'PedidosYa Envíos', texto: 'Un repartidor de PedidosYa retira en tu local. Se pide solo.' }
-                                ].map(({ valor, titulo, texto }) => {
-                                    const activo = proveedorEnvio === valor;
-                                    return (
-                                        <button
-                                            key={valor}
-                                            type="button"
-                                            role="radio"
-                                            aria-checked={activo}
-                                            onClick={() => setConfig({ ...config, envio_proveedor: valor })}
-                                            className={`text-left p-4 rounded-2xl border-2 transition-all ${activo ? 'border-purple-300 bg-purple-50/60' : 'border-gray-100 bg-gray-50 hover:border-gray-200'}`}
+                            <div role="radiogroup" aria-label="Quién hace los envíos" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                {/* Envío propio */}
+                                <button
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={proveedorEnvio === 'propio'}
+                                    onClick={() => setConfig({ ...config, envio_proveedor: 'propio' })}
+                                    className={`text-left p-5 rounded-2xl border-2 transition-all flex flex-col gap-3 ${proveedorEnvio === 'propio' ? 'border-purple-400 bg-purple-50/70 shadow-sm' : 'border-gray-100 bg-gray-50 hover:border-gray-200'}`}
+                                >
+                                    <span className="flex items-center justify-between gap-2">
+                                        <span className="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
+                                            <Truck size={20} aria-hidden="true" />
+                                        </span>
+                                        {proveedorEnvio === 'propio' && (
+                                            <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-purple-700">
+                                                <Check size={14} aria-hidden="true" /> Activado
+                                            </span>
+                                        )}
+                                    </span>
+                                    <span>
+                                        <span className="block font-black text-gray-800 text-sm">Envío propio</span>
+                                        <span className="block text-[11px] text-gray-500 font-bold">Tus repartidores llevan los pedidos. Vos definís el costo del envío.</span>
+                                    </span>
+                                </button>
+
+                                {/* PedidosYa */}
+                                <button
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={proveedorEnvio === 'pedidosya'}
+                                    onClick={() => setConfig({ ...config, envio_proveedor: 'pedidosya' })}
+                                    style={proveedorEnvio === 'pedidosya' ? { backgroundColor: ROJO_PEDIDOSYA, borderColor: ROJO_PEDIDOSYA } : undefined}
+                                    className={`text-left p-5 rounded-2xl border-2 transition-all flex flex-col gap-3 ${proveedorEnvio === 'pedidosya' ? 'text-white shadow-lg shadow-rose-200' : 'border-rose-100 bg-white hover:border-rose-300'}`}
+                                >
+                                    <span className="flex items-center justify-between gap-2">
+                                        {proveedorEnvio === 'pedidosya'
+                                            ? <span className="inline-flex items-center rounded-lg bg-white px-2.5 h-7 text-sm font-black tracking-tight" style={{ color: ROJO_PEDIDOSYA }}>PedidosYa</span>
+                                            : <LogoPedidosYa alto={28} />}
+                                        <span
+                                            className={`inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest ${proveedorEnvio === 'pedidosya' ? 'text-white' : ''}`}
+                                            style={proveedorEnvio === 'pedidosya' ? undefined : { color: ROJO_PEDIDOSYA }}
                                         >
-                                            <span className="block font-black text-gray-800 text-sm">{titulo}</span>
-                                            <span className="block text-[11px] text-gray-500 font-bold">{texto}</span>
-                                            <span className={`block text-[10px] font-black uppercase mt-1 ${activo ? 'text-green-600' : 'text-gray-400'}`}>{activo ? 'Elegido' : 'No elegido'}</span>
-                                        </button>
-                                    );
-                                })}
+                                            {proveedorEnvio === 'pedidosya' ? <><Check size={14} aria-hidden="true" /> Activado</> : 'Activar'}
+                                        </span>
+                                    </span>
+                                    <span>
+                                        <span className={`block font-black text-sm ${proveedorEnvio === 'pedidosya' ? 'text-white' : 'text-gray-800'}`}>Envío con PedidosYa</span>
+                                        <span className={`block text-[11px] font-bold ${proveedorEnvio === 'pedidosya' ? 'text-white/85' : 'text-gray-500'}`}>Un repartidor de PedidosYa retira en tu local. Se pide solo cuando el pedido se paga.</span>
+                                    </span>
+                                </button>
                             </div>
-                            <p className="text-[11px] text-gray-400 font-bold">Es uno u otro: todos los envíos a domicilio salen por la opción elegida.</p>
+                            <p className="text-[11px] text-gray-400 font-bold">Es uno u otro: todos los envíos a domicilio salen por la opción elegida. Los cambios se aplican al tocar “Guardar Cambios”.</p>
                         </div>
                     )}
 

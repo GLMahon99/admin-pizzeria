@@ -3,7 +3,7 @@ import { ShieldCheck, Loader2, CheckCircle2, AlertTriangle, ExternalLink } from 
 import api from '../api/axiosConfig';
 import { confirmar } from '../utils/feedback';
 
-const inputClass = 'w-full bg-gray-50 border-2 border-gray-100 p-4 rounded-2xl focus:border-purple-600 outline-none text-sm';
+const inputClass = 'w-full bg-gray-50 border-2 border-gray-100 p-4 rounded-2xl focus:border-rose-600 outline-none text-sm';
 const labelClass = 'text-xs font-black text-gray-400 uppercase tracking-widest ml-1';
 
 const esVerdadero = (v) => [true, 1, '1', 'true'].includes(v);
@@ -31,11 +31,11 @@ const ConfigPedidosYa = ({ config, setConfig }) => {
 
     return (
         <div className="space-y-5">
-            <div className="bg-purple-50 p-4 rounded-2xl border border-purple-100 space-y-2">
-                <p className="text-[10px] font-bold text-purple-600 uppercase tracking-widest flex items-center gap-1">
+            <div className="bg-rose-50 p-4 rounded-2xl border border-rose-100 space-y-2">
+                <p className="text-[10px] font-bold text-rose-600 uppercase tracking-widest flex items-center gap-1">
                     <ShieldCheck size={12} /> Tu propia cuenta de PedidosYa Envíos
                 </p>
-                <p className="text-xs text-purple-700 leading-relaxed font-medium">
+                <p className="text-xs text-rose-700 leading-relaxed font-medium">
                     PedidosYa te factura cada envío a vos. Creá tu cuenta gratis, entrá a <b>Integraciones → Generar token</b> y pegalo acá.
                     El repartidor retira en la dirección y ciudad de tu local (sección Redes y contacto).
                 </p>
@@ -43,7 +43,7 @@ const ConfigPedidosYa = ({ config, setConfig }) => {
                     href="https://envios.pedidosya.com"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-black text-purple-700 underline underline-offset-4"
+                    className="inline-flex items-center gap-1 text-xs font-black text-rose-700 underline underline-offset-4"
                 >
                     Ir a PedidosYa Envíos <ExternalLink size={12} />
                 </a>
@@ -64,7 +64,7 @@ const ConfigPedidosYa = ({ config, setConfig }) => {
                         type="button"
                         onClick={probar}
                         disabled={prueba.estado === 'probando' || (!config.pya_token && !conectado)}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-black uppercase tracking-widest disabled:opacity-50"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-black uppercase tracking-widest disabled:opacity-50"
                     >
                         {prueba.estado === 'probando' && <Loader2 size={14} className="animate-spin" />} Probar conexión
                     </button>
@@ -103,7 +103,7 @@ const ConfigPedidosYa = ({ config, setConfig }) => {
                                 role="radio"
                                 aria-checked={activo}
                                 onClick={() => set('pya_envio_gratis', gratis ? 1 : 0)}
-                                className={`text-left p-4 rounded-2xl border-2 transition-all ${activo ? 'border-purple-300 bg-purple-50/60' : 'border-gray-100 bg-gray-50 hover:border-gray-200'}`}
+                                className={`text-left p-4 rounded-2xl border-2 transition-all ${activo ? 'border-rose-300 bg-rose-50/60' : 'border-gray-100 bg-gray-50 hover:border-gray-200'}`}
                             >
                                 <span className="block font-black text-gray-800 text-sm">{titulo}</span>
                                 <span className="block text-[11px] text-gray-500 font-bold">{texto}</span>
