@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Printer, Tag, Package, Clock, DollarSign, Calendar, Plus, X, Search, Trash2, ShoppingCart, User, Hash, CheckCircle2 } from 'lucide-react';
+import { Printer, Tag, Package, DollarSign, Plus, X, Search, Trash2, ShoppingCart, Hash, CheckCircle2, ChevronDown } from 'lucide-react';
 import api from '../api/axiosConfig';
 import { useAuth } from '../context/AuthContext';
 import { parseAddress } from '../utils/formatters';
@@ -27,12 +27,22 @@ const lineasDetalle = (item) => {
     return lineas;
 };
 
+// Botones de la card: comparten la fila en partes iguales
+const boton = 'flex-1 min-w-0 flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl text-[10px] leading-tight font-black uppercase tracking-wide transition-all active:scale-95';
+
 const Orders = () => {
     const { user } = useAuth();
     // Estados para la lista y filtros
     const [filter, setFilter] = useState('Hoy');
     const [pedidos, setPedidos] = useState([]);
     const [loading, setLoading] = useState(true);
+    // Pedidos con el resumen de productos desplegado
+    const [abiertos, setAbiertos] = useState(() => new Set());
+    const alternarDetalle = (id) => setAbiertos(prev => {
+        const next = new Set(prev);
+        if (!next.delete(id)) next.add(id);
+        return next;
+    });
 
     // Estados para el Modal de Nuevo Pedido
     const [showNewOrderModal, setShowNewOrderModal] = useState(false);
@@ -400,7 +410,7 @@ const Orders = () => {
     ];
 
     return (
-        <div className="max-w-7xl mx-auto space-y-5 md:space-y-8 pb-10">
+        <div className="max-w-[1600px] mx-auto space-y-5 md:space-y-8 pb-10">
             {/* Header */}
             <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 md:gap-6">
                 <div>
@@ -597,163 +607,168 @@ const Orders = () => {
             </div>
 
             {/* Lista de Pedidos Actuales */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 min-[1440px]:grid-cols-4 items-start gap-3">
                 {loading ? (
                     <div className="col-span-full py-32 text-center text-gray-400">
                          <div className="animate-bounce mb-4 text-gold-500"><ShoppingCart size={40} className="mx-auto" /></div>
                          <p className="font-black uppercase tracking-widest text-sm text-gray-400">Cargando las ventas...</p>
                     </div>
                 ) : filteredOrders.length > 0 ? (
-                    filteredOrders.map((pedido) => (
-                        <div key={pedido.id_pedido} className="group bg-white rounded-3xl md:rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden flex flex-col hover:shadow-2xl hover:shadow-gray-200/50 transition-all duration-300 border-t-8 border-t-gold-500">
-                            <div className="p-5 md:p-8 flex-1">
-                                <div className="flex justify-between items-start gap-3 mb-5 md:mb-6">
-                                    <div className="flex flex-col">
-                                        <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none mb-1">Orden de Compra</span>
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <span className="text-sm font-black text-slate-800 tracking-tight">#{pedido.id_pedido}</span>
-                                            <span className={`px-4 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider ${
-                                                pedido.estado === 'Aprobado' || pedido.estado === 'Listo para retirar' || pedido.estado === 'Entregado' ? 'bg-green-100 text-green-700' :
-                                                pedido.estado === 'Rechazado' || pedido.estado === 'Pago no confirmado' || pedido.estado === 'Vencido' ? 'bg-red-100 text-red-700' :
-                                                'bg-yellow-100 text-yellow-700'
-                                            }`}>
-                                                {pedido.estado}
-                                            </span>
-                                            {pedido.metodo_pago === 'transferencia' && (
-                                                <span className="px-4 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider bg-emerald-100 text-emerald-700">
-                                                    Transferencia
-                                                </span>
-                                            )}
-                                            {pedido.metodo_entrega === 'takeaway' && (
-                                                <span className="px-4 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider bg-purple-100 text-purple-700">
-                                                    Retiro 🛍️
-                                                </span>
-                                            )}
-                                            {pedido.afip_estado === 'EMITIDA' && (
-                                                <span className="px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider bg-blue-100 text-blue-700" title={`Factura Nro: ${pedido.afip_numero_factura}`}>
-                                                    Factura Emitida 🧾
-                                                </span>
-                                            )}
-                                            {pedido.afip_estado === 'PENDING_RETRY' && (
-                                                <span className="px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-700 cursor-help animate-pulse" title={`AFIP caído, reintentando automáticamente en segundo plano. Error: ${pedido.afip_error}`}>
-                                                    Factura Pendiente ⏳
-                                                </span>
-                                            )}
-                                            {pedido.afip_estado === 'ERROR' && (
-                                                <span className="px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider bg-red-100 text-red-700 cursor-help" title={`Error: ${pedido.afip_error}`}>
-                                                    Error Factura ⚠️
-                                                </span>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <div className="flex items-center shrink-0 text-slate-500 text-[10px] font-black bg-slate-50 px-3 py-1.5 rounded-full uppercase tracking-tighter">
-                                        <Clock size={12} className="mr-1.5 text-gold-500" /> {new Date(pedido.fecha).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' })}
-                                    </div>
+                    filteredOrders.map((pedido) => {
+                        const detalle = pedido.detalle || [];
+                        const varios = detalle.length > 1;
+                        const abierto = !varios || abiertos.has(pedido.id_pedido);
+                        const unidades = detalle.reduce((acc, item) => acc + Number(item.cantidad), 0);
+                        const fecha = new Date(pedido.fecha);
+                        // Las ventas cargadas a mano se guardan como "mercadopago" aunque se cobren en efectivo
+                        const pago = pedido.metodo_pago === 'transferencia'
+                            ? { texto: 'Transferencia', color: 'bg-emerald-100 text-emerald-700' }
+                            : pedido.cliente_nombre
+                                ? { texto: 'Mercado Pago', color: 'bg-sky-100 text-sky-700' }
+                                : { texto: 'Mostrador', color: 'bg-slate-100 text-slate-600' };
+                        const etiqueta = 'px-2 py-1 rounded-lg text-[10px] font-black uppercase tracking-wide';
+
+                        return (
+                        <div key={pedido.id_pedido} className="bg-white rounded-2xl shadow-sm border border-gray-100 border-t-4 border-t-gold-500 overflow-hidden flex flex-col hover:shadow-lg transition-shadow">
+                            <div className="p-3 space-y-2">
+                                <div className="flex justify-between items-start gap-2">
+                                    <h3 className="font-black text-gray-800 text-sm leading-tight break-words min-w-0">
+                                        <span className="text-gray-400">#{pedido.id_pedido}</span> {pedido.cliente_nombre || 'Cliente Mostrador'}
+                                    </h3>
+                                    <span className="shrink-0 text-[11px] font-bold text-slate-500 whitespace-nowrap">
+                                        {fecha.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' })}
+                                        {' · '}
+                                        {fecha.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' })}
+                                    </span>
                                 </div>
 
-                                <div className="flex items-center gap-4 mb-5 md:mb-6">
-                                    <div className="w-12 h-12 shrink-0 bg-gold-100 rounded-2xl flex items-center justify-center text-gold-600">
-                                        <User size={24} />
-                                    </div>
-                                    <div>
-                                        <h3 className="font-black text-gray-800 text-lg md:text-xl leading-tight break-words">{pedido.cliente_nombre || 'Cliente Mostrador'}</h3>
-                                        <p className="text-[10px] text-gray-400 uppercase tracking-widest font-black flex items-center gap-1.5 mt-0.5">
-                                            <Calendar size={10} /> {new Date(pedido.fecha).toLocaleDateString()}
-                                        </p>
-                                    </div>
+                                <div className="flex flex-wrap items-center gap-1">
+                                    <span className={`${etiqueta} ${
+                                        pedido.estado === 'Aprobado' || pedido.estado === 'Listo para retirar' || pedido.estado === 'Entregado' ? 'bg-green-100 text-green-700' :
+                                        pedido.estado === 'Rechazado' || pedido.estado === 'Pago no confirmado' || pedido.estado === 'Vencido' ? 'bg-red-100 text-red-700' :
+                                        'bg-yellow-100 text-yellow-700'
+                                    }`}>
+                                        {pedido.estado}
+                                    </span>
+                                    <span className={`${etiqueta} ${pago.color}`}>{pago.texto}</span>
+                                    {pedido.metodo_entrega === 'takeaway' && (
+                                        <span className={`${etiqueta} bg-purple-100 text-purple-700`}>Retiro 🛍️</span>
+                                    )}
+                                    {pedido.afip_estado === 'EMITIDA' && (
+                                        <span className={`${etiqueta} bg-blue-100 text-blue-700`} title={`Factura Nro: ${pedido.afip_numero_factura}`}>
+                                            Facturado 🧾
+                                        </span>
+                                    )}
+                                    {pedido.afip_estado === 'PENDING_RETRY' && (
+                                        <span className={`${etiqueta} bg-amber-100 text-amber-700 cursor-help animate-pulse`} title={`AFIP caído, reintentando automáticamente en segundo plano. Error: ${pedido.afip_error}`}>
+                                            Factura Pendiente ⏳
+                                        </span>
+                                    )}
+                                    {pedido.afip_estado === 'ERROR' && (
+                                        <span className={`${etiqueta} bg-red-100 text-red-700 cursor-help`} title={`Error: ${pedido.afip_error}`}>
+                                            Error Factura ⚠️
+                                        </span>
+                                    )}
                                 </div>
 
-                                <div className="space-y-3 mb-6 md:mb-8 bg-gray-50/50 p-4 md:p-6 rounded-[1.5rem] border border-gray-100/50 max-h-40 overflow-y-auto custom-scrollbar">
-                                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Resumen de Productos</p>
-                                    {pedido.detalle && pedido.detalle.map((item, idx) => (
-                                        <div key={idx} className="flex justify-between items-start gap-3 text-sm">
-                                            <span className="text-gray-600 font-bold">
-                                                <span className="text-gold-600">x{item.cantidad}</span> {item.producto_nombre}
-                                                {item.variante && <span className="text-gray-400"> ({item.variante})</span>}
-                                                {lineasDetalle(item).map(l => (
-                                                    <span key={l} className={`block text-xs font-medium pl-6 ${l.startsWith('Obs:') ? 'text-amber-700' : 'text-gray-500'}`}>{l}</span>
-                                                ))}
-                                                {Number(item.descuento) > 0 && (
-                                                    <span className="block text-xs font-bold pl-6 text-green-700">
-                                                        {item.promo_nombre || 'Promo'}: -${Number(item.descuento).toLocaleString()}
-                                                    </span>
-                                                )}
-                                            </span>
-                                            <span className="text-gray-400 font-bold text-xs">${parseFloat(item.precio_unitario).toLocaleString()}</span>
-                                        </div>
-                                    ))}
-                                </div>
-
-                                {Number(pedido.descuento_promociones) > 0 && (
-                                    <div className="flex justify-between items-center px-2 mb-2 text-green-700">
-                                        <span className="font-black text-[10px] uppercase tracking-[0.2em]">Promociones</span>
-                                        <span className="font-black">-${Number(pedido.descuento_promociones).toLocaleString()}</span>
+                                {detalle.length > 0 && (
+                                    <div className="bg-gray-50 rounded-xl border border-gray-100 px-3 py-2 space-y-1">
+                                        {varios && (
+                                            <button
+                                                type="button"
+                                                onClick={() => alternarDetalle(pedido.id_pedido)}
+                                                aria-expanded={abierto}
+                                                className="w-full flex justify-between items-center text-xs font-black text-gray-600"
+                                            >
+                                                <span>{unidades} productos</span>
+                                                <ChevronDown size={16} className={`transition-transform ${abierto ? 'rotate-180' : ''}`} />
+                                            </button>
+                                        )}
+                                        {abierto && detalle.map((item, idx) => (
+                                            <div key={idx} className="flex justify-between items-start gap-2 text-xs">
+                                                <span className="text-gray-600 font-bold">
+                                                    <span className="text-gold-600">x{item.cantidad}</span> {item.producto_nombre}
+                                                    {item.variante && <span className="text-gray-400"> ({item.variante})</span>}
+                                                    {lineasDetalle(item).map(l => (
+                                                        <span key={l} className={`block font-medium pl-5 ${l.startsWith('Obs:') ? 'text-amber-700' : 'text-gray-500'}`}>{l}</span>
+                                                    ))}
+                                                    {Number(item.descuento) > 0 && (
+                                                        <span className="block pl-5 text-green-700">
+                                                            {item.promo_nombre || 'Promo'}: -${Number(item.descuento).toLocaleString()}
+                                                        </span>
+                                                    )}
+                                                </span>
+                                                <span className="text-gray-400 font-bold">${parseFloat(item.precio_unitario).toLocaleString()}</span>
+                                            </div>
+                                        ))}
+                                        {/* Las observaciones se ven aunque el detalle esté cerrado */}
+                                        {!abierto && detalle.filter(item => item.observacion).map((item, idx) => (
+                                            <p key={idx} className="text-xs font-medium text-amber-700">Obs ({item.producto_nombre}): {item.observacion}</p>
+                                        ))}
                                     </div>
                                 )}
-                                <div className="flex justify-between items-center px-2">
-                                    <span className="text-gray-400 font-black text-[10px] uppercase tracking-[0.2em]">Total Cobrado</span>
-                                    <span className="text-2xl md:text-3xl font-black text-slate-900 tracking-tighter">${parseFloat(pedido.total).toLocaleString()}</span>
+
+                                {Number(pedido.descuento_promociones) > 0 && (
+                                    <div className="flex justify-between items-center text-[11px] font-black text-green-700">
+                                        <span className="uppercase tracking-wider">Promociones</span>
+                                        <span>-${Number(pedido.descuento_promociones).toLocaleString()}</span>
+                                    </div>
+                                )}
+                                <div className="flex justify-between items-center">
+                                    <span className="text-gray-400 font-black text-[10px] uppercase tracking-widest">Total Cobrado</span>
+                                    <span className="text-xl font-black text-slate-900 tracking-tight">${parseFloat(pedido.total).toLocaleString()}</span>
                                 </div>
                             </div>
 
-                            <div className="p-4 md:p-6 bg-gray-50/30 border-t border-gray-100 space-y-2">
-                                {pedido.metodo_pago === 'transferencia' && (pedido.estado === 'Pago no confirmado' || pedido.estado === 'Vencido') && (
-                                    <button
-                                        onClick={() => handleConfirmarPagoIgual(pedido)}
-                                        className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all active:scale-95 shadow-lg shadow-emerald-100"
-                                    >
-                                        <CheckCircle2 size={16} /> Confirmar pago igual
-                                    </button>
-                                )}
-
+                            <div className="px-3 pb-3 space-y-2">
                                 {pedido.proveedor_envio === 'pedidosya' && pedido.metodo_entrega !== 'takeaway' && (
                                     <EnvioPedidosYa pedido={pedido} onCambio={() => fetchData(true)} />
                                 )}
 
-                                {pedido.metodo_entrega === 'takeaway' && (
-                                    <>
-                                        {(pedido.estado === 'Pendiente' || pedido.estado === 'Preparando' || pedido.estado === 'En preparación' || pedido.estado === 'Aprobado') && (
-                                            <button 
-                                                onClick={() => handleUpdateStatus(pedido.id_pedido, 'Listo para retirar')}
-                                                disabled={pedido.estado === 'Pendiente'}
-                                                className={`w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all shadow-lg ${
-                                                    pedido.estado === 'Pendiente'
-                                                    ? 'bg-slate-100 text-slate-400 cursor-not-allowed shadow-none border border-slate-200'
-                                                    : 'bg-gold-600 hover:bg-gold-700 text-white active:scale-95 shadow-gold-100'
-                                                }`}
-                                            >
-                                                <Package size={16} /> {pedido.estado === 'Pendiente' ? 'Pendiente de Pago' : 'Listo para retirar'}
-                                            </button>
-                                        )}
-                                        {pedido.estado === 'Listo para retirar' && (
-                                            <button 
-                                                onClick={() => handleUpdateStatus(pedido.id_pedido, 'Entregado')}
-                                                className="w-full flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all active:scale-95 shadow-lg shadow-green-100"
-                                            >
-                                                <CheckCircle2 size={16} /> Entregar Pedido
-                                            </button>
-                                        )}
-                                    </>
-                                )}
+                                <div className="flex gap-2">
+                                    {pedido.metodo_pago === 'transferencia' && (pedido.estado === 'Pago no confirmado' || pedido.estado === 'Vencido') && (
+                                        <button onClick={() => handleConfirmarPagoIgual(pedido)} className={`${boton} bg-emerald-600 hover:bg-emerald-700 text-white`}>
+                                            <CheckCircle2 size={14} className="shrink-0" /> Confirmar pago igual
+                                        </button>
+                                    )}
 
-                                {(pedido.afip_estado === 'ERROR' || pedido.afip_estado === 'PENDING_RETRY') && (
-                                    <button 
-                                        onClick={() => handleRetryInvoice(pedido.id_pedido)}
-                                        className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all active:scale-95 shadow-lg shadow-red-100"
-                                    >
-                                        <Hash size={16} /> Reintentar Factura ARCA
+                                    {pedido.metodo_entrega === 'takeaway' && (
+                                        <>
+                                            {(pedido.estado === 'Pendiente' || pedido.estado === 'Preparando' || pedido.estado === 'En preparación' || pedido.estado === 'Aprobado') && (
+                                                <button
+                                                    onClick={() => handleUpdateStatus(pedido.id_pedido, 'Listo para retirar')}
+                                                    disabled={pedido.estado === 'Pendiente'}
+                                                    className={`${boton} ${
+                                                        pedido.estado === 'Pendiente'
+                                                        ? 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'
+                                                        : 'bg-gold-600 hover:bg-gold-700 text-white'
+                                                    }`}
+                                                >
+                                                    <Package size={14} className="shrink-0" /> {pedido.estado === 'Pendiente' ? 'Pendiente de Pago' : 'Listo para retirar'}
+                                                </button>
+                                            )}
+                                            {pedido.estado === 'Listo para retirar' && (
+                                                <button onClick={() => handleUpdateStatus(pedido.id_pedido, 'Entregado')} className={`${boton} bg-green-600 hover:bg-green-700 text-white`}>
+                                                    <CheckCircle2 size={14} className="shrink-0" /> Entregar Pedido
+                                                </button>
+                                            )}
+                                        </>
+                                    )}
+
+                                    {(pedido.afip_estado === 'ERROR' || pedido.afip_estado === 'PENDING_RETRY') && (
+                                        <button onClick={() => handleRetryInvoice(pedido.id_pedido)} className={`${boton} bg-red-600 hover:bg-red-700 text-white`}>
+                                            <Hash size={14} className="shrink-0" /> Reintentar Factura
+                                        </button>
+                                    )}
+
+                                    <button onClick={() => handlePrintTicket(pedido)} className={`${boton} bg-slate-800 hover:bg-black text-white`}>
+                                        <Printer size={14} className="shrink-0" /> Imprimir Ticket
                                     </button>
-                                )}
-
-                                <button 
-                                    onClick={() => handlePrintTicket(pedido)}
-                                    className="w-full flex items-center justify-center gap-2 bg-slate-800 hover:bg-black text-white py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all active:scale-95 shadow-lg shadow-slate-100"
-                                >
-                                    <Printer size={16} /> Imprimir Ticket
-                                </button>
+                                </div>
                             </div>
                         </div>
-                    ))
+                        );
+                    })
                 ) : (
                     <div className="col-span-full py-16 md:py-32 px-4 text-center bg-gray-50/50 rounded-[3rem] border-4 border-dashed border-gray-100">
                         <Package size={64} className="mx-auto text-gray-200 mb-6" />
